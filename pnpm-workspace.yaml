@@ -1,0 +1,11 @@
+packages:
+  - frontend
+  - backend
+  - infrastructure
+
+# 依存のインストール時スクリプトは実行しない。必要になったものだけtrueにする。
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false
+  esbuild: false
+  msw: false

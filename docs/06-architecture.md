@@ -26,7 +26,7 @@ flowchart TD
 画像は事前に最適化し、画像最適化用のLambdaは置かない。
 
 ## 環境
-- local: AWSなしで動く。APIはモックで受け、メールは送らない。
+- local: AWSなしで動く。APIはMSWがブラウザ内で受け、メールは送らない。
 - prod: 公開環境。
 - staging: AWS上で事前に試したくなったら、同じCDKから別スタックとして作る。
 

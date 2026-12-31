@@ -2,20 +2,25 @@
 
 ## リポジトリ構成
 ```text
-apps/
-  web/                 # Next.js
-  api/                 # Python(pyproject.toml、uv.lock)
-    src/portfolio_api/contact/
-    tests/
-packages/
-  graphics/            # 3Dシーン
-  contracts/           # OpenAPIから生成した型、Zod
-infrastructure/        # CDK
-content/               # MDX / JSON
-tests/e2e/             # Playwright
+frontend/              # Next.js / TypeScript
+  src/
+    app/               # ページ
+    features/          # 機能単位(home、projects、contactなど)
+    components/        # 共通UI
+    graphics/          # 3Dシーン
+    mocks/             # MSW(開発とテスト用)
+    lib/               # MDX読込、OpenAPIから生成した型とZod
+  content/             # MDX / JSON
+  messages/            # 日英のUI文言
+  e2e/                 # Playwright
+backend/               # Python / Lambda(pyproject.toml、uv.lock)
+  src/portfolio_api/contact/
+  tests/
+infrastructure/        # AWS CDK
+docs/                  # 設計書、OpenAPI
 ```
 
-共有パッケージは必要になってから増やす。packagesからappsは参照しない。WebとAPIはOpenAPIだけでつなぎ、互いのソースをimportしない。
+共有コードが必要になったら `packages/` を足す。frontendとbackendはOpenAPIだけでつなぎ、互いのソースをimportしない。
 
 ## コーディング
 - formatとlintは Biome(TS)と Ruff(Python)に任せる。設定は推奨ルールから始める。
@@ -27,14 +32,17 @@ tests/e2e/             # Playwright
 ## コマンド(Phase 0で用意)
 | コマンド | 内容 |
 |---|---|
-| pnpm dev | Webとモックの起動 |
+| pnpm dev | Webの起動(APIはMSWが応答) |
 | pnpm check | Biome、Ruff |
 | pnpm typecheck | tsc、mypy |
 | pnpm test | Vitest、pytest |
-| pnpm test:e2e | Playwright |
+| pnpm test:e2e | Playwright(Phase 1で用意) |
 | pnpm build | Web、Lambdaのビルド |
 
 PythonのLambdaはネイティブ依存を含むため、Linux向けにビルドする。macOSの `.venv` をそのまま使わない。
+
+## APIモック
+`pnpm dev` では、MSWが `POST /api/contact` に OpenAPI どおりの応答を返す。メールアドレスを `mock-503@example.com` のようにすると、そのステータスのエラーを試せる。本番ビルドには含めない。入力検証は再現しないので、Python側の動作はpytestで確認する。
 
 ## テスト
 壊れると困るところに絞る。カバレッジの数値目標は置かない。

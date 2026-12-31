@@ -4,11 +4,12 @@
 コンテンツはGitで管理し、更新はビルドとデプロイで反映する。
 
 ```text
-content/
-  projects/<slug>/{ja,en}.mdx
-  blog/<slug>/{ja,en}.mdx      # P1
-  profile/{ja,en}.json
-apps/web/messages/{ja,en}.json  # UI文言
+frontend/
+  content/
+    projects/<slug>/{ja,en}.mdx
+    blog/<slug>/{ja,en}.mdx    # P1
+    profile/{ja,en}.json
+  messages/{ja,en}.json        # UI文言
 ```
 
 ## Projectのメタデータ

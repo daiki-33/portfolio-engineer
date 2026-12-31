@@ -6,13 +6,13 @@
 | UI | Tailwind CSS、shadcn/ui(必要な部品のみ)、Motion |
 | 3D | Three.js、React Three Fiber、Drei、GLSL |
 | コンテンツ | MDX、next-intl、Zod |
-| API | Python(3.13候補)、AWS Lambda、Pydantic v2、boto3 |
+| API | Python 3.14、AWS Lambda、Pydantic v2、boto3 |
 | インフラ | AWS CDK(TypeScript)、OpenNext AWS |
 | パッケージ管理 | pnpm Workspaces、Turborepo / uv |
-| 品質 | Biome、Vitest、Playwright / Ruff、mypy、pytest |
+| 品質 | Biome、Vitest、MSW、Playwright / Ruff、mypy、pytest |
 | CI | GitHub Actions |
 
-バージョンはPhase 0で互換性を確認して固定する。特に見るのは次の組み合わせ。
+バージョンはロックファイルで固定する。更新するときは、特に次の組み合わせを確認する。
 
 - Next.js と OpenNext(monorepoでのビルドを含む)
 - React と React Three Fiber / Drei / Three.js

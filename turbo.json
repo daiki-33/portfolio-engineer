@@ -1,0 +1,14 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "tasks": {
+    "dev": { "cache": false, "persistent": true },
+    "check": {},
+    "typecheck": {},
+    "test": {},
+    "build": {
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", ".open-next/**", "cdk.out/**"]
+    },
+    "infrastructure#test": { "dependsOn": ["backend#build"] },
+    "infrastructure#build": { "dependsOn": ["backend#build"], "outputs": ["cdk.out/**"] }
+  }
+}
