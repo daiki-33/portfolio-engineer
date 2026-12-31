@@ -1,0 +1,32 @@
+{
+  "name": "frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "build": "open-next build && rm -f .open-next/assets/mockServiceWorker.js",
+    "build:next": "next build"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "next-intl": "4.17.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@opennextjs/aws": "4.3.1",
+    "@types/node": "^24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "msw": "3.0.13",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  }
+}
