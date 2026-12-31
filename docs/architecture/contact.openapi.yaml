@@ -1,0 +1,167 @@
+openapi: 3.1.0
+info:
+  title: Portfolio Contact API
+  version: 0.1.0
+  description: 設計段階の契約。same-origin公開受付。通知の成功ではなく永続化の受付を返す。
+paths:
+  /api/contact:
+    post:
+      operationId: acceptInquiry
+      summary: 問い合わせ受付
+      description: 同一のIdempotency-Keyと正規化payloadの再送は同じ受付IDを返す。公開originの防御・スロットリングを別途実施。
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID v4。同一内容の再送時は同じ値。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactRequest'
+      responses:
+        '202':
+          description: 受付済み
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accepted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          description: UTF-8 bodyが16 KiB上限を超過
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: JSON以外
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit。Gateway生成の応答の場合は形式が異なる場合がある。
+          headers:
+            Retry-After:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal error。Gateway生成の応答の場合は形式が異なる場合がある。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Temporarily unavailable。訂正不要なら同一キーで再送。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    ContactRequest:
+      type: object
+      additionalProperties: false
+      required: [name, email, category, message, locale, privacyAccepted]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        company:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+          enum: [development, consulting, creative, other]
+        message:
+          type: string
+          minLength: 20
+          maxLength: 2000
+        locale:
+          type: string
+          enum: [ja, en]
+        privacyAccepted:
+          type: boolean
+          const: true
+        website:
+          type: string
+          const: ''
+    Accepted:
+      type: object
+      additionalProperties: false
+      required: [inquiryId, status]
+      properties:
+        inquiryId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          const: accepted
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, requestId]
+          properties:
+            code:
+              type: string
+              enum: [INVALID_JSON, VALIDATION_ERROR, INVALID_IDEMPOTENCY_KEY, FORBIDDEN, BOT_REJECTED, IDEMPOTENCY_CONFLICT, PAYLOAD_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, RATE_LIMITED, INTERNAL_ERROR, SERVICE_UNAVAILABLE]
+            requestId:
+              type: string
+            fields:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [field, code]
+                properties:
+                  field:
+                    type: string
+                  code:
+                    type: string
+  responses:
+    BadRequest:
+      description: JSON・入力・冪等キー不正
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: OriginまたはBot防御により拒否
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: 同一キーで異なる内容、または削除前の期限切れ項目
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
