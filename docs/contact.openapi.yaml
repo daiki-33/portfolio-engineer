@@ -160,7 +160,7 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     Conflict:
-      description: 同一キーで異なる内容、または削除前の期限切れ項目
+      description: 同一キーで異なる内容
       content:
         application/json:
           schema:
